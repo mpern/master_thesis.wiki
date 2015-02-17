@@ -1,10 +1,19 @@
-# Probes
+# Dataset
 
-[TOC]
+The dataset contains a SQLite database per participant, `dataset.db`. Inside each database is on big table, named `data`. The table consists of five columns:
+
+1. `id`: unique identiﬁer of the datapoint within the table
+2. `device`: unique identiﬁer of the device the data point was recorded on, within the dataset
+2. `name`: fully qualiﬁed name of the Probe that generated the dataset
+3. `timestamp`: time of the data point
+4. `value`: the value of the data point as JSON string
+
+The `value` for the various probes is described in this document.
 
 ## Hints
 
 * `"ONE_WAY_HASH"`: SHA-1 hashed value
+* `...`: sample datapoint is abbreviated for better readability
 
 ## Archive 
 
@@ -24,14 +33,13 @@ Interval | Duration
  All currently active labels
 
 ### Sample Data
-```
-#!json
+```json
 {
    "_id":15,
    "activated_ts":1390074710,
    "deactivated_ts":1390075274,
    "label_id":13,
-   "label_text":"manuel",
+   "label_text":"ONE_WAY_HASH",
    "timestamp":1.39007471E+9
 }
 ```
@@ -44,9 +52,15 @@ Interval | Duration
 ### Description
  Syncs all calendar events for the day (obfusicated participants and title)
 
+For a description of the fields see [CalendarContract.Events](http://developer.android.com/reference/android/provider/CalendarContract.Events.html), [CalendarContract.Instances](http://developer.android.com/reference/android/provider/CalendarContract.Instances.html) and [ CalendarContract.Attendees](http://developer.android.com/reference/android/provider/CalendarContract.Attendees.html). The keys in the data structure
+correspond to the constants defined in these interfaces.
+
+Note: The calendar content provider is only available since Android
+version 4.0, "Ice Cream Sandwich". For all previous versions of Android
+this probe will report no data.
+
 ### Sample Data
-```
-#!json
+```json
 {
     "ATTENDEES": [],
     "_id": 544,
@@ -68,8 +82,7 @@ Interval | Duration
  All WiFis currently in range
 
 ### Sample Data
-```
-#!json
+```json
 {
    "BSSID":"50:9f:27:e2:37:48",
    "SSID":"3WebCube3746",
@@ -138,8 +151,7 @@ Standard frequency bands for PSD:
 ```
 
 ### Sample Data
-```
-#!json
+```json
 {
    "diffFrameSecs":0.000000,
    "numFrameSamples":73,
@@ -194,8 +206,7 @@ raw accelerometer data
 see [Sonsor.TYPE_ACCELEROMETER](http://developer.android.com/reference/android/hardware/Sensor.html#TYPE_ACCELEROMETER)
 
 ### Sample Data
-```
-#!json
+```json
 {
    "accuracy":0,
    "timestamp":1390063524.900984440,
@@ -214,8 +225,7 @@ Interval | Duration
 hashed account name, type of account
 
 ### Sample Data
-```
-#!json
+```json
 {
    "name":"{\"ONE_WAY_HASH\":\"874314970c6b8a44c32a3d8b918c499cefde1151\"}",
    "timestamp":1389908498.182,
@@ -233,8 +243,7 @@ Interval | Duration
 Based on thresholds on variance sum of accelerometer data
 
 ### Sample Data
-```
-#!json
+```json
 {
    "activityLevel":"high",
    "timestamp":1389893298.639
@@ -250,8 +259,7 @@ Interval | Duration
 Reports Build Number, Firmware Version, SDK Level
 
 ### Sample Data
-```
-#!json
+```json
 {
    "buildNumber":"occam-user 4.4.2 KOT49H 937116 release-keys",
    "firmwareVersion":"4.4.2",
@@ -269,8 +277,7 @@ Interval | Duration
  Reports all Apps (installed, uninstalled)
 
 ### Sample Data
-```
-#!json
+```json
 {
    "compatibleWidthLimitDp":0,
    "dataDir":"/data/data/com.google.android.ears",
@@ -307,17 +314,19 @@ Interval | Duration
 10min| 1min
 
 ### Description
-Calculates [PSD][psd], [MFCC][mfcc], [L1/L2/L_Infinity Norm][lnorm]
+This probe calculates and reports [Power Spectral Density](https://en.wikipedia.org/wiki/Spectral_density#Power_spectral_density), [Mel Frequency Cepstral Coefficients (MFCCs)](https://en.wikipedia.org/wiki/Mel-frequency_cepstrum) , [L1/L2/L_Inﬁnity Norm][l1] of the current audio stream recorded by the phone.
 
-Standard frequency band edges for PSD:
-```
-#!java
+[l1]: http://en.wikipedia.org/wiki/Norm_(mathematics)
+
+The standard frequency band edges for the PSD are deﬁned as follows in the
+source code of FunF:
+
+```java
     private static double[] FREQ_BANDEDGES = {50,250,500,1000,2000};
 ```
 
 ### Sample Data
-```
-#!json
+```json
 {
    "diffSecs":1.0,
    "l1Norm":22.984625,
@@ -356,8 +365,7 @@ Interval | Duration
  Metadata about Audio Files on Phone (name, size, type,...)
 
 ### Sample Data
-```
-#!json
+```json
 {
    "_display_name":"hangout_dingtone.m4a",
    "_id":"23",
@@ -390,8 +398,7 @@ Interval | Duration
  Battery stats (charge level, temperature, is device plugged in, ...)
 
 ### Sample Data
-```
-#!json
+```json
 {
    "health":2,
    "icon-small":17302941,
@@ -413,11 +420,12 @@ Interval | Duration
 5 min | -
 
 ### Description
-Discovered bluetooth devices (address, name, RSSI)
+This probe reports discovered Bluetooth devices in the vicinity.
+For a description of the ﬁelds see the Android SDK about [BluetoothDevice.ACTION_FOUND](http://developer.android.com/reference/android/bluetooth/BluetoothDevice.html#ACTION_FOUND)
+
 
 ### Sample Data
-```
-#!json
+```json
 {
    "android.bluetooth.device.extra.CLASS":{
       "mClass":4063500
@@ -431,17 +439,6 @@ Discovered bluetooth devices (address, name, RSSI)
 }
 ```
 
-## *DEACTIVATED* BrowserBookmarksProbe
-Interval | Duration
----|---
-7d | -
-
-### Description
-
-Meta Info about Browser Bookmarks
-
-*DEACTIVATED*, see [FunF Issue 105](https://code.google.com/p/funf-open-sensing-framework/issues/detail?id=105)
-
 ## BrowserSearchesProbe
 Interval | Duration
 ---|---
@@ -451,8 +448,7 @@ Interval | Duration
  recent browsers searches (hashed)
 
 ### Sample Data
-```
-#!json
+```json
 
 {
    "_id":3,
@@ -473,8 +469,7 @@ Interval | Duration
 http://developer.android.com/reference/android/provider/CallLog.Calls.html
 
 ### Sample Data
-```
-#!json
+```json
 
 {
    "_id":1,
@@ -498,8 +493,7 @@ Interval | Duration
 Nearby Cellular Towers
 
 ### Sample Data
-```
-#!json
+```json
 
 {
    "cid":2445946,
@@ -519,8 +513,7 @@ Interval | Duration
 Hashed contacts data
 
 ### Sample Data
-```
-#!json
+```json
 
 {
    "contactData":[
@@ -709,8 +702,7 @@ A three dimensional vector indicating the direction and magnitude of gravity
 see [Sensor.TYPE_GRAVITY](http://developer.android.com/reference/android/hardware/Sensor.html#TYPE_GRAVITY)
 
 ### Sample Data
-```
-#!json
+```json
 
 {
    "accuracy":3,
@@ -733,8 +725,7 @@ Measures angular speed around each axis.
 see [Sensor.TYPE_GYROSCOPE](http://developer.android.com/reference/android/hardware/Sensor.html#TYPE_GYROSCOPE)
 
 ### Sample Data
-```
-#!json
+```json
 
 {
    "accuracy":3,
@@ -755,8 +746,7 @@ Interval | Duration
 Hardware Stats
 
 ### Sample Data
-```
-#!json
+```json
 
 {
    "androidId":"d9c3057650b79129",
@@ -766,41 +756,6 @@ Hardware Stats
    "model":"Nexus 4",
    "timestamp":1390064288.154,
    "wifiMac":"f8:0c:f3:ff:d1:98"
-}
-```
-
-## *DEACTIVATED*  ImageMediaProbe
-Interval | Duration
----|---
-1 hour | -
-
-### Description
-Meta Data about images saved on phone
-
-*DEACTIVATED!* see [FunF Issue 110][110]
-
-### Sample Data
-```
-#!json
-
-{
-   "_display_name":"{\"ONE_WAY_HASH\":\"2d154ff72f9d1babae542e7ae8ad26853e1bc0b8\"}",
-   "_id":"3188",
-   "_size":2220183,
-   "bucket_display_name":"{\"ONE_WAY_HASH\":\"4da9c9af9631e294961d5a16fdc681ca3d84f508\"}",
-   "bucket_id":"-1739773001",
-   "date_added":1362311036,
-   "date_modified":1362311038,
-   "datetaken":1362311036000,
-   "description":"{\"ONE_WAY_HASH\":\"\"}",
-   "isprivate":0,
-   "latitude":0.0,
-   "longitude":0.0,
-   "mime_type":"image/jpeg",
-   "mini_thumb_magic":535577165,
-   "orientation":0,
-   "timestamp":1362311038,
-   "title":"{\"ONE_WAY_HASH\":\"d19ed7adf864c6115ab34288d0b3bad02e26106d\"}"
 }
 ```
 
@@ -815,8 +770,7 @@ Lux value of light sensor
 see [Sensor.TYPE_LIGHT](http://developer.android.com/reference/android/hardware/Sensor.html#TYPE_LIGHT)
 
 ### Sample Data
-```
-#!json
+```json
 
 {
    "accuracy":0,
@@ -836,8 +790,7 @@ Records a three dimensional vector indicating acceleration along each device axi
 see [Sensor.TYPE_LINEAR_ACCELERATION](http://developer.android.com/reference/android/hardware/Sensor.html#TYPE_LINEAR_ACCELERATION)
 
 ### Sample Data
-```
-#!json
+```json
 
 {
    "accuracy":3,
@@ -848,76 +801,18 @@ see [Sensor.TYPE_LINEAR_ACCELERATION](http://developer.android.com/reference/and
 }
 ```
 
-## *DEACTIVATED* LocationProbe
-Interval | Duration
-30m | 1min
-
-### Description
-Continous Location Probe. Reports all location data provided by android
-
-*DEACTIVATED*: Use SimpleLocationProbe instead to avoid more excessive battery drain
-
-### Sample Data
-```
-#!json
-{
-   "mAccuracy":23.711,
-   "mAltitude":0.0,
-   "mBearing":0.0,
-   "mElapsedRealtimeNanos":1221051187691350,
-   "mExtras":{
-      "networkLocationType":"wifi",
-      "nlpVersion":2006,
-      "noGPSLocation":{
-         "mAccuracy":23.711,
-         "mAltitude":0.0,
-         "mBearing":0.0,
-         "mElapsedRealtimeNanos":1221051187691350,
-         "mExtras":{
-            "networkLocationType":"wifi",
-            "nlpVersion":2006,
-            "travelState":"stationary"
-         },
-         "mHasAccuracy":true,
-         "mHasAltitude":false,
-         "mHasBearing":false,
-         "mHasSpeed":false,
-         "mIsFromMockProvider":false,
-         "mLatitude":47.074462,
-         "mLongitude":15.4502066,
-         "mProvider":"network",
-         "mSpeed":0.0,
-         "mTime":1389910099280
-      },
-      "travelState":"stationary"
-   },
-   "mHasAccuracy":true,
-   "mHasAltitude":false,
-   "mHasBearing":false,
-   "mHasSpeed":false,
-   "mIsFromMockProvider":false,
-   "mLatitude":47.074462,
-   "mLongitude":15.4502066,
-   "mProvider":"network",
-   "mSpeed":0.0,
-   "mTime":1389910099280,
-   "timestamp":1389910099.324
-}
-```
-
 ## MagneticFieldSensorProbe
 Interval | Duration
 ---|---
 1 h | 1 min
 
 ### Description
-Records a three dimensional vector of the magnetic field.
+This probe reports the values of the magnetic ﬁeld sensor, if available.
 
-see [Sensor.TYPE_MAGNETIC_FIELD](http://developer.android.com/reference/android/hardware/Sensor.html#TYPE_MAGNETIC_FIELD)
+See [Sensor.TYPE_MAGNETIC_FIELD](http://developer.android.com/reference/android/hardware/Sensor.html#TYPE_MAGNETIC_FIELD) for an explanation of the fields and their values.
 
 ### Sample Data
-```
-#!json
+```json
 
 {
    "accuracy":3,
@@ -939,8 +834,7 @@ Azimuth, Pitch and Roll of device
 see [Sensor.TYPE_ORIENTATION](http://developer.android.com/reference/android/hardware/Sensor.html#TYPE_ORIENTATION)
 
 ### Sample Data
-```
-#!json
+```json
 
 {
    "accuracy":3,
@@ -962,8 +856,7 @@ Atmospheric pressure in hPa (millibar)
 see [Sensor.TYPE_PRESSURE](http://developer.android.com/reference/android/hardware/Sensor.html#TYPE_PRESSURE)
 
 ### Sample Data
-```
-#!json
+```json
 
 {
    "accuracy":0,
@@ -981,8 +874,7 @@ Interval | Duration
 Reads various information from the /proc file system. 
 
 ### Sample Data
-```
-#!json
+```json
 
 {
    "CPU_LOAD":{
@@ -1085,8 +977,7 @@ Returns sensor distance in centimeters
 see [Sensor.TYPE_PROXIMITY](http://developer.android.com/reference/android/hardware/Sensor.html#TYPE_PROXIMITY)
 
 ### Sample Data
-```
-#!json
+```json
 
 {
    "accuracy":3,
@@ -1106,8 +997,7 @@ The rotation vector represents the orientation of the device as a combination of
 see [Sensor.TYPE_ROTATION_VECTOR](http://developer.android.com/reference/android/hardware/Sensor.html#TYPE_ROTATION_VECTOR)
 
 ### Sample Data
-```
-#!json
+```json
 {
    "accuracy":3,
    "cosThetaOver2":0.68528765,
@@ -1130,8 +1020,7 @@ Emits the applications the user is running using a polling method.
 Poll current active application, when a new app is active, logs the previously running app
 
 ### Sample Data
-```
-#!json
+```json
 
 {
    "duration":5.010,
@@ -1164,8 +1053,7 @@ Interval | Duration
 Records when the screen turns off and on.
 
 ### Sample Data
-```
-#!json
+```json
 
 {
    "screenOn":true,
@@ -1182,8 +1070,7 @@ Interval | Duration
 Reports all running services
 
 ### Sample Data
-```
-#!json
+```json
 
 {
    "activeSince":237800,
@@ -1218,9 +1105,10 @@ Interval | Duration
 Filters the verbose location set for the most accurate location within a max wait time,
 ending early if it finds a location that has at most the goodEnoughAccuracy (default=80). For the description of accuracy, see [Location.getAccuracy()](http://developer.android.com/reference/android/location/Location.html#getAccuracy())
 
+For a description of the ﬁelds see [Location](http://developer.android.com/reference/android/location/Location.html)
+
 ### Sample Data
-```
-#!json
+```json
 
 {
    "mAccuracy":24.344,
@@ -1278,8 +1166,7 @@ Reports SMS Log, all private data is hashed
 https://developer.android.com/reference/android/provider/Telephony.TextBasedSmsColumns.html
 
 ### Sample Data
-```
-#!json
+```json
 
 {
    "address":"{\"ONE_WAY_HASH\":\"27cf6e77419cd7ebe2f5d5b55a9e56e67701d62b\"}",
@@ -1308,8 +1195,7 @@ Interval | Duration
 Mobile Network Info 
 
 ### Sample Data
-```
-#!json
+```json
 
 {
    "callState":0,
@@ -1346,8 +1232,7 @@ Some will record temperature of battery, others temperature of CPU or environmen
 see [Sensor.TYPE_AMBIENT_TEMPERATURE](http://developer.android.com/reference/android/hardware/Sensor.html#TYPE_AMBIENT_TEMPERATURE)
 
 ### Sample Data
-```
-#!json
+```json
 
 ```
 
@@ -1361,8 +1246,7 @@ Interval | Duration
 Broadcasts the current system time offset from time on major NTP servers in seconds
 
 ### Sample Data
-```
-#!json
+```json
 
 {
    "localTimeOffset":-9.901,
@@ -1371,19 +1255,8 @@ Broadcasts the current system time offset from time on major NTP servers in seco
 }
 ```
 
-## *DEACTIVATED* VideoMediaProbe
-Interva | Duration
----|---
-7 d | -
-
-### Description
-Video File Stats Probe
-
-*DEACTIVATED*, to avoid possible crash as described in [Funf Issue 110][110]
-
 ### Sample Data
-```
-#!json
+```json
 {
    "_display_name":"{\"ONE_WAY_HASH\":\"5fd196e74ecd1859b434bb61b6cd297e8b92b6d1\"}",
    "_id":"86416",
