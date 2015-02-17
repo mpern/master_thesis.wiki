@@ -1,5 +1,11 @@
 # Dataset
 
+The dataset contains of three files per participant:
+
+* `interactions_hash.csv`: classification of social interactions in business/private. delimiter=`,`, quote-character=`"`, timestamps are in ISO-8601 format
+* `locations_annoted.kml`: location clusters classified into work/home/leisure. You can open it with [Google Earth](https://www.google.com/earth/) or any other program that understands [KML](https://en.wikipedia.org/wiki/Keyhole_Markup_Language)
+* `dataset.db`: see below!
+
 The dataset contains a SQLite database per participant, `dataset.db`. Inside each database is on big table, named `data`. The table consists of five columns:
 
 1. `id`: unique identiﬁer of the datapoint within the table
@@ -8,7 +14,7 @@ The dataset contains a SQLite database per participant, `dataset.db`. Inside eac
 3. `timestamp`: time of the data point
 4. `value`: the value of the data point as JSON string
 
-The `value` for the various data points depends on the probe that collected the data. The probes are described in this document. For additional details, please consult my master thesis.
+The `value` for the various data points depends on the probe that collected the data. The probes are described further in this document. For additional details, please consult my master thesis.
 
 ## Hints
 
