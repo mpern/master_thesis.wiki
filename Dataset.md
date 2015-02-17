@@ -8,7 +8,7 @@ The dataset contains a SQLite database per participant, `dataset.db`. Inside eac
 3. `timestamp`: time of the data point
 4. `value`: the value of the data point as JSON string
 
-The `value` for the various probes is described in this document.
+The `value` for the various data points depends on the probe that collected the data. The probes are described in this document. For additional details, please consult my master thesis.
 
 ## Hints
 
@@ -144,8 +144,8 @@ Interval | Duration
 [Absolute central moment][abcm], Standard deviation, Max deviation, [PSD][psd] per axis
 
 Standard frequency bands for PSD:
-```
-#!java
+
+```java
     @Configurable
     private double[] freqBandEdges = {0,1,3,6,10};
 ```
